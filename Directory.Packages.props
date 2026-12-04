@@ -5,10 +5,10 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageVersion Include="AngleSharp" Version="1.10.0" />
-    <PackageVersion Include="AppCliTools.CliMenu" Version="1.0.9833.21310" />
-    <PackageVersion Include="AppCliTools.CliParameters" Version="1.0.9833.21310" />
-    <PackageVersion Include="AppCliTools.CliParametersDataEdit" Version="1.0.9833.21310" />
-    <PackageVersion Include="AppCliTools.CliTools" Version="1.0.9833.21310" />
+    <PackageVersion Include="AppCliTools.CliMenu" Version="1.0.9834.21891" />
+    <PackageVersion Include="AppCliTools.CliParameters" Version="1.0.9834.21891" />
+    <PackageVersion Include="AppCliTools.CliParametersDataEdit" Version="1.0.9834.21891" />
+    <PackageVersion Include="AppCliTools.CliTools" Version="1.0.9834.21891" />
     <PackageVersion Include="Magick.NET-Q8-AnyCPU" Version="15.1.0" />
     <PackageVersion Include="Microsoft.Extensions.Configuration.FileExtensions" Version="11.0.0" />
     <PackageVersion Include="ParametersManagement.LibApiClientParameters" Version="1.0.9832.25885" />
