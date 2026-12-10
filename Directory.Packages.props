@@ -5,15 +5,15 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageVersion Include="AngleSharp" Version="1.11.1" />
-    <PackageVersion Include="AppCliTools.CliMenu" Version="1.0.9839.34064" />
-    <PackageVersion Include="AppCliTools.CliParameters" Version="1.0.9839.34064" />
-    <PackageVersion Include="AppCliTools.CliParametersDataEdit" Version="1.0.9839.34064" />
-    <PackageVersion Include="AppCliTools.CliTools" Version="1.0.9839.34064" />
+    <PackageVersion Include="AppCliTools.CliMenu" Version="1.0.9840.39914" />
+    <PackageVersion Include="AppCliTools.CliParameters" Version="1.0.9840.39914" />
+    <PackageVersion Include="AppCliTools.CliParametersDataEdit" Version="1.0.9840.39914" />
+    <PackageVersion Include="AppCliTools.CliTools" Version="1.0.9840.39914" />
     <PackageVersion Include="Magick.NET-Q8-AnyCPU" Version="15.1.2" />
     <PackageVersion Include="Microsoft.Extensions.Configuration.FileExtensions" Version="11.0.0" />
-    <PackageVersion Include="ParametersManagement.LibApiClientParameters" Version="1.0.9839.33945" />
-    <PackageVersion Include="ParametersManagement.LibDatabaseParameters" Version="1.0.9839.33945" />
-    <PackageVersion Include="ParametersManagement.LibFileParameters" Version="1.0.9839.33945" />
+    <PackageVersion Include="ParametersManagement.LibApiClientParameters" Version="1.0.9840.39810" />
+    <PackageVersion Include="ParametersManagement.LibDatabaseParameters" Version="1.0.9840.39810" />
+    <PackageVersion Include="ParametersManagement.LibFileParameters" Version="1.0.9840.39810" />
     <PackageVersion Include="SonarAnalyzer.CSharp" Version="10.38.0.16364" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="11.0.1" />
     <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="11.0.0" />
@@ -26,8 +26,8 @@
     <PackageVersion Include="Selenium.WebDriver.ChromeDriver" Version="158.0.8127.10700" />
     <PackageVersion Include="System.CommandLine" Version="3.0.1" />
     <PackageVersion Include="SystemTools.SerilogStuff" Version="1.0.9839.31113" />
-    <PackageVersion Include="TravelGuideCore.Application.Abstractions" Version="0.0.9839.33961" />
-    <PackageVersion Include="TravelGuideCore.Domain" Version="0.0.9839.33961" />
-    <PackageVersion Include="TravelGuideDbPart.Db" Version="0.0.9839.33970" />
+    <PackageVersion Include="TravelGuideCore.Application.Abstractions" Version="0.0.9840.38749" />
+    <PackageVersion Include="TravelGuideCore.Domain" Version="0.0.9840.38749" />
+    <PackageVersion Include="TravelGuideDbPart.Db" Version="0.0.9840.38763" />
   </ItemGroup>
 </Project>
