@@ -551,6 +551,11 @@ public sealed class TravelGuideRepository : ITravelGuideRepository
         return _context.Motorcycles.SingleOrDefault(w => w.MotorcycleKey == key);
     }
 
+    public MotorcycleModel? GetMotorcycleById(int motorcycleId)
+    {
+        return _context.Motorcycles.SingleOrDefault(w => w.MotorcycleId == motorcycleId);
+    }
+
     public MotorcycleModel CreateMotorcycle(MotorcycleModel newMotorcycle)
     {
         return _context.Motorcycles.Add(newMotorcycle).Entity;
@@ -564,6 +569,12 @@ public sealed class TravelGuideRepository : ITravelGuideRepository
     public MotorcycleModel DeleteMotorcycle(MotorcycleModel motorcycleForDelete)
     {
         return _context.Motorcycles.Remove(motorcycleForDelete).Entity;
+    }
+
+    //რამდენი ვიზიტი ეყრდნობა მოტოციკლს — რედაქტორი ვიზიტების მქონე მოტოციკლს არ შლის
+    public int GetVisitsCountByMotorcycleId(int motorcycleId)
+    {
+        return _context.Visits.Count(c => c.MotorcycleId == motorcycleId);
     }
 
     #endregion

@@ -110,9 +110,11 @@ public interface ITravelGuideRepository
 
     List<MotorcycleModel> GetMotorcyclesList();
     MotorcycleModel? GetMotorcycleByKey(string key);
+    MotorcycleModel? GetMotorcycleById(int motorcycleId);
     MotorcycleModel CreateMotorcycle(MotorcycleModel newMotorcycle);
     MotorcycleModel UpdateMotorcycle(MotorcycleModel motorcycle);
     MotorcycleModel DeleteMotorcycle(MotorcycleModel motorcycleForDelete);
+    int GetVisitsCountByMotorcycleId(int motorcycleId);
 
     //მინიმალური გზის დროების ცნობარი (რეკომენდებული ვიზიტების სიის ინტერვალები)
     List<TimeSpan> GetMinDistanceTimes();

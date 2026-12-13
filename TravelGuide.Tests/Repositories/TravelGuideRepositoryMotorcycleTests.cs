@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Microsoft.EntityFrameworkCore;
+using TravelGuideCore.Domain.LocationModels;
 using TravelGuideCore.Domain.MotorcycleModels;
 using Xunit;
 
@@ -47,6 +48,30 @@ public sealed class TravelGuideRepositoryMotorcycleTests : RepositoryTestsBase
     }
 
     [Fact]
+    public void GetMotorcycleById_ReturnsTheMotorcycle()
+    {
+        // Arrange
+        AddMotorcycle("bmw");
+        MotorcycleModel wanted = AddMotorcycle("honda");
+
+        // Act
+        MotorcycleModel? result = Sut.GetMotorcycleById(wanted.MotorcycleId);
+
+        // Assert
+        Assert.Equal("honda", result?.MotorcycleKey);
+    }
+
+    [Fact]
+    public void GetMotorcycleById_WhenIdIsUnknown_ReturnsNull()
+    {
+        // Arrange
+        MotorcycleModel other = AddMotorcycle("bmw");
+
+        // Act & Assert
+        Assert.Null(Sut.GetMotorcycleById(other.MotorcycleId + 1));
+    }
+
+    [Fact]
     public void CreateMotorcycle_AddsTheMotorcycle()
     {
         // Act
@@ -90,5 +115,23 @@ public sealed class TravelGuideRepositoryMotorcycleTests : RepositoryTestsBase
 
         // Assert
         Assert.Equal("kept", Assert.Single(NewContext().Motorcycles).MotorcycleKey);
+    }
+
+    [Fact]
+    public void GetVisitsCountByMotorcycleId_CountsTheVisitsOfTheMotorcycle()
+    {
+        // Arrange
+        MotorcycleModel counted = AddMotorcycle("counted");
+        MotorcycleModel other = AddMotorcycle("other");
+        LocationModel location = AddLocation(41.1, 44.1);
+        AddVisit(location, counted, Day(1));
+        AddVisit(location, counted, Day(2));
+        AddVisit(location, other, Day(3));
+
+        // Act
+        int result = Sut.GetVisitsCountByMotorcycleId(counted.MotorcycleId);
+
+        // Assert
+        Assert.Equal(2, result);
     }
 }
