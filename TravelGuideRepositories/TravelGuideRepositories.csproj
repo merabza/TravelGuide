@@ -8,10 +8,10 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
+    <PackageReference Include="TravelGuideCore.Application" />
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\TravelGuideCore\TravelGuideCore.Application\TravelGuideCore.Application.csproj" />
     <ProjectReference Include="..\TravelGuideRepoInterfaces\TravelGuideRepoInterfaces.csproj" />
   </ItemGroup>
 

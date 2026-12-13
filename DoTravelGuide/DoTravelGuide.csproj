@@ -5,8 +5,6 @@
       <PackageReference Include="ParametersManagement.LibApiClientParameters" />
       <PackageReference Include="ParametersManagement.LibDatabaseParameters" />
       <PackageReference Include="ParametersManagement.LibFileParameters" />
-    </ItemGroup>
-    <ItemGroup>
-      <ProjectReference Include="..\..\TravelGuideCore\TravelGuideCore.Domain\TravelGuideCore.Domain.csproj" />
+      <PackageReference Include="TravelGuideCore.Domain" />
     </ItemGroup>
 </Project>
