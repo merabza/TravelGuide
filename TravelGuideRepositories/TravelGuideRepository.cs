@@ -23,7 +23,6 @@ using TravelGuideCore.Domain.TaskModels;
 using TravelGuideCore.Domain.TaskStartPoints;
 using TravelGuideCore.Domain.UrlGraphNodes;
 using TravelGuideCore.Domain.UrlModels;
-using TravelGuideCore.Domain.VisitImages;
 using TravelGuideCore.Domain.VisitListItems;
 using TravelGuideCore.Domain.VisitModels;
 using TravelGuideRepoInterfaces;
@@ -683,29 +682,6 @@ public sealed class TravelGuideRepository : ITravelGuideRepository
     public VisitModel DeleteVisit(VisitModel visitForDelete)
     {
         return _context.Visits.Remove(visitForDelete).Entity;
-    }
-
-    public List<VisitImage> GetVisitImages(int visitId)
-    {
-        return [.. _context.VisitImages.Where(w => w.VisitId == visitId).OrderBy(o => o.FileName)];
-    }
-
-    public VisitImage? GetVisitImage(int visitId, string fileName)
-    {
-        //საერთო VisitsQueries.GetVisitImage სურათს იდენტიფიკატორით ეძებს და მოუბმლად აბრუნებს; სურათების რედაქტორი კი
-        //ჩანაწერს ფაილის სახელით ეძებს და წასაშლელად კონტექსტზე მიბმული სჭირდება
-        return _context.VisitImages.SingleOrDefault(w => w.VisitId == visitId && w.FileName == fileName);
-    }
-
-    public VisitImage AddVisitImage(int visitId, string fileName)
-    {
-        //ჩაწერა საერთოა ვებ-აპთან და TravelGuideCore.Application-შია; SaveChanges მაშინვე იძახება, როგორც CreateVisit-ში
-        return _visitsCommands.AddVisitImage(visitId, fileName);
-    }
-
-    public VisitImage DeleteVisitImage(VisitImage visitImageForDelete)
-    {
-        return _context.VisitImages.Remove(visitImageForDelete).Entity;
     }
 
     #endregion

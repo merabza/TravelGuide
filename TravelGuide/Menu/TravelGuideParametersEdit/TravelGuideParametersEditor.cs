@@ -34,7 +34,5 @@ public sealed class TravelGuideParametersEditor : ParametersEditor
 
         FieldEditors.Add(new EnumFieldEditor<EOrderVisitsBy>(nameof(TravelGuideParameters.OrderVisitsBy),
             EOrderVisitsBy.RoadTime));
-
-        FieldEditors.Add(new FolderPathFieldEditor(nameof(TravelGuideParameters.ImagesFolderPath)));
     }
 }

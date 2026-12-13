@@ -37,7 +37,6 @@ public sealed class TravelGuideParametersEditorTests
     [InlineData("Database Parameters")]
     [InlineData("Smart Schemas")]
     [InlineData("Order Visits By")]
-    [InlineData("Images Folder Path")]
     public void GetParametersMainMenu_ContainsTheParameterEditors(string fieldName)
     {
         // Act
@@ -56,5 +55,16 @@ public sealed class TravelGuideParametersEditorTests
 
         // Assert
         Assert.Null(result.GetMenuItemWithName("Min Distance Times"));
+    }
+
+    // the visit photos are kept on the riga server and managed on the site only (TravelGuide#2, stage 4)
+    [Fact]
+    public void GetParametersMainMenu_HasNoImagesFolderEditor()
+    {
+        // Act
+        CliMenuSet result = CreateEditor().GetParametersMainMenu();
+
+        // Assert
+        Assert.Null(result.GetMenuItemWithName("Images Folder Path"));
     }
 }

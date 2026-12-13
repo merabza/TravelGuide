@@ -19,8 +19,6 @@ public sealed class TravelGuideParameters : IParametersWithApiClients, IParamete
 
     public EOrderVisitsBy? OrderVisitsBy { get; set; }
 
-    public string? ImagesFolderPath { get; set; }
-
     public Dictionary<string, ApiClientSettings> ApiClients { get; } = [];
 
     public bool CheckBeforeSave()

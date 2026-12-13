@@ -6,7 +6,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using AppCliTools.CliParameters.Cruders;
 using AppCliTools.CliParameters.FieldEditors;
-using ParametersManagement.LibParameters;
 using SystemTools.SystemToolsShared;
 using TravelGuide.FieldEditors;
 using TravelGuideCore.Domain.VisitModels;
@@ -23,17 +22,16 @@ public sealed class VisitCruder : Cruder
     private readonly int _locationId;
     private readonly ITravelGuideRepository _travelGuideRepository;
 
-    //fieldKeyFromItem=true — ვიზიტს რედაქტირებადი სახელი არ აქვს და Record Name ველი არ სჭირდება
-    public VisitCruder(ITravelGuideRepository travelGuideRepository, int locationId,
-        IParametersManager parametersManager) : base("Visit", "Visits", true)
+    //fieldKeyFromItem=true — ვიზიტს რედაქტირებადი სახელი არ აქვს და Record Name ველი არ სჭირდება.
+    //ვიზიტის ფოტოები მხოლოდ საიტზე (travelguide.merab.pvt.ge) ემატება და ჩანს: ისინი riga სერვერზე ინახება, ამიტომ
+    //CLI-ს მათი ველი აღარ აქვს
+    public VisitCruder(ITravelGuideRepository travelGuideRepository, int locationId) : base("Visit", "Visits", true)
     {
         _travelGuideRepository = travelGuideRepository;
         _locationId = locationId;
         FieldEditors.Add(new DateFieldEditor(nameof(VisitModel.VisitDate), DateTime.Today, true));
         FieldEditors.Add(new MotorcycleIdFieldEditor(nameof(VisitModel.MotorcycleId), travelGuideRepository, true));
         FieldEditors.Add(new OptionalTextFieldEditor(nameof(VisitModel.Comment), true));
-        FieldEditors.Add(
-            new VisitImagesFieldEditor(nameof(VisitModel.Images), travelGuideRepository, parametersManager));
     }
 
     //ერთი ლოკაციის ვიზიტები წარწერა-გასაღებებით თარიღის კლებადობით. ვიზიტს ნავიგაციები არ აქვს,

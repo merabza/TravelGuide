@@ -18,7 +18,6 @@ using TravelGuideCore.Domain.TaskModels;
 using TravelGuideCore.Domain.TaskStartPoints;
 using TravelGuideCore.Domain.UrlGraphNodes;
 using TravelGuideCore.Domain.UrlModels;
-using TravelGuideCore.Domain.VisitImages;
 using TravelGuideCore.Domain.VisitListItems;
 using TravelGuideCore.Domain.VisitModels;
 
@@ -130,12 +129,6 @@ public interface ITravelGuideRepository
     VisitModel? GetVisitById(int visitId);
     VisitModel UpdateVisit(VisitModel visit);
     VisitModel DeleteVisit(VisitModel visitForDelete);
-
-    List<VisitImage> GetVisitImages(int visitId);
-    VisitImage? GetVisitImage(int visitId, string fileName);
-    //სურათის ჩანაწერი მაშინვე ინახება, როგორც CreateVisit-ში
-    VisitImage AddVisitImage(int visitId, string fileName);
-    VisitImage DeleteVisitImage(VisitImage visitImageForDelete);
 
     RouteDistanceModel AddRouteDistance(RouteDistanceModel newRouteDistance);
     RouteDistanceModel? GetRouteDistance(int startLocationId, int endLocationId);

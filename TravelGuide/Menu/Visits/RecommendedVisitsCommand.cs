@@ -155,7 +155,7 @@ public sealed class RecommendedVisitsCommand : CliMenuCommand
                 foreach (PlaceByLocation placeByLocation in nearestPlaceLocations.Take(portionSize))
                 {
                     recommendedVisitsMenuSet.AddMenuItem(new RecommendedPlaceSubMenuCommand(
-                        _travelGuideRepositoryCreatorFactory, _httpClientFactory, _parametersManager, startLocation,
+                        _travelGuideRepositoryCreatorFactory, _httpClientFactory, startLocation,
                         placeByLocation.PlaceNavigation, placeByLocation.LocationNavigation,
                         visitCounts.GetValueOrDefault(placeByLocation.LocationId)));
                 }

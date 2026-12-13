@@ -13,9 +13,9 @@ namespace TravelGuide.Tests.Repositories;
 
 public sealed class TravelGuideRepositoryVisitTests : RepositoryTestsBase
 {
-    private VisitImage AddImage(VisitModel visit, string fileName)
+    private void AddImage(VisitModel visit, string fileName)
     {
-        return Save(new VisitImage { VisitId = visit.VisitId, FileName = fileName });
+        Save(new VisitImage { VisitId = visit.VisitId, FileName = fileName });
     }
 
     // the shared VisitsCommands saves at once, so NewVisitCommand no longer calls SaveChanges itself
@@ -190,86 +190,24 @@ public sealed class TravelGuideRepositoryVisitTests : RepositoryTestsBase
         Assert.Equal(kept.VisitId, Assert.Single(NewContext().Visits).VisitId);
     }
 
+    // the photos are managed on the site; deleting a visit in the CLI still removes its photo rows with it
+    // (VisitImages.VisitId cascades), so no row is left pointing at a deleted visit
     [Fact]
-    public void GetVisitImages_ReturnsTheImagesOfTheVisitByFileName()
+    public void DeleteVisit_RemovesItsPhotoRowsToo()
     {
         // Arrange
         MotorcycleModel motorcycle = AddMotorcycle("bmw");
         LocationModel location = AddLocation(41.1, 44.1);
-        VisitModel visit = AddVisit(location, motorcycle, Day(1));
-        VisitModel other = AddVisit(location, motorcycle, Day(2));
-        AddImage(visit, "b.jpg");
-        AddImage(visit, "a.jpg");
-        AddImage(other, "c.jpg");
+        VisitModel doomed = AddVisit(location, motorcycle, Day(1));
+        VisitModel kept = AddVisit(location, motorcycle, Day(2));
+        AddImage(doomed, "doomed.jpg");
+        AddImage(kept, "kept.jpg");
+        Context.ChangeTracker.Clear();
+        VisitModel? visit = Sut.GetVisitById(doomed.VisitId);
+        Assert.NotNull(visit);
 
         // Act
-        List<VisitImage> result = Sut.GetVisitImages(visit.VisitId);
-
-        // Assert
-        Assert.Equal(["a.jpg", "b.jpg"], result.Select(s => s.FileName));
-    }
-
-    [Fact]
-    public void GetVisitImage_FindsTheImageOfTheVisit()
-    {
-        // Arrange
-        MotorcycleModel motorcycle = AddMotorcycle("bmw");
-        LocationModel location = AddLocation(41.1, 44.1);
-        VisitModel first = AddVisit(location, motorcycle, Day(1));
-        VisitModel second = AddVisit(location, motorcycle, Day(2));
-        AddImage(first, "a.jpg");
-        AddImage(first, "b.jpg");
-        VisitImage wanted = AddImage(second, "a.jpg");
-
-        // Act
-        VisitImage? result = Sut.GetVisitImage(second.VisitId, "a.jpg");
-
-        // Assert
-        Assert.Equal(wanted.VisitImageId, result?.VisitImageId);
-    }
-
-    [Fact]
-    public void GetVisitImage_WhenTheVisitHasNoSuchImage_ReturnsNull()
-    {
-        // Arrange
-        MotorcycleModel motorcycle = AddMotorcycle("bmw");
-        LocationModel location = AddLocation(41.1, 44.1);
-        VisitModel first = AddVisit(location, motorcycle, Day(1));
-        VisitModel second = AddVisit(location, motorcycle, Day(2));
-        AddImage(first, "b.jpg");
-        AddImage(second, "a.jpg");
-
-        // Act & Assert
-        Assert.Null(Sut.GetVisitImage(second.VisitId, "b.jpg"));
-    }
-
-    // the shared VisitsCommands saves at once, so VisitImageCruder no longer calls SaveChanges itself
-    [Fact]
-    public void AddVisitImage_SavesTheImageAtOnce()
-    {
-        // Arrange
-        VisitModel visit = AddVisit(AddLocation(41.1, 44.1), AddMotorcycle("bmw"), Day(1));
-
-        // Act
-        VisitImage result = Sut.AddVisitImage(visit.VisitId, "photo.jpg");
-
-        // Assert
-        VisitImage image = Assert.Single(NewContext().VisitImages);
-        Assert.Equal(result.VisitImageId, image.VisitImageId);
-        Assert.Equal(visit.VisitId, image.VisitId);
-        Assert.Equal("photo.jpg", image.FileName);
-    }
-
-    [Fact]
-    public void DeleteVisitImage_RemovesTheImage()
-    {
-        // Arrange
-        VisitModel visit = AddVisit(AddLocation(41.1, 44.1), AddMotorcycle("bmw"), Day(1));
-        VisitImage doomed = AddImage(visit, "doomed.jpg");
-        AddImage(visit, "kept.jpg");
-
-        // Act
-        Sut.DeleteVisitImage(doomed);
+        Sut.DeleteVisit(visit);
         Sut.SaveChanges();
 
         // Assert

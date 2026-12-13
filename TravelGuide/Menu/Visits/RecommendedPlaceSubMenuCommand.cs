@@ -5,7 +5,6 @@ using System.Linq;
 using System.Net.Http;
 using AppCliTools.CliMenu;
 using AppCliTools.CliParameters.CliMenuCommands;
-using ParametersManagement.LibParameters;
 using SystemTools.SystemToolsShared;
 using TravelGuide.Menu.Distances;
 using TravelGuideCore.Domain.LocationModels;
@@ -21,7 +20,6 @@ public sealed class RecommendedPlaceSubMenuCommand : CliMenuCommand
     private readonly string _directionsUrl;
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly LocationModel _location;
-    private readonly IParametersManager _parametersManager;
     private readonly PlaceModel _place;
     private readonly LocationModel _startLocation;
     private readonly string _status;
@@ -36,13 +34,11 @@ public sealed class RecommendedPlaceSubMenuCommand : CliMenuCommand
     //startLocation არჩეული საწყისი წერტილის (FromPoint) ლოკაციაა (Locations ცხრილის ჩანაწერი) — მარშრუტები
     //RouteDistances-ში მისი და ამ ლოკაციის იდენტიფიკატორებით ინახება
     public RecommendedPlaceSubMenuCommand(ITravelGuideRepositoryCreatorFactory travelGuideRepositoryCreatorFactory,
-        IHttpClientFactory httpClientFactory, IParametersManager parametersManager, LocationModel startLocation,
-        PlaceModel place, LocationModel location, int visitsCount) : base(GetCaptionName(place, location),
-        EMenuAction.LoadSubMenu)
+        IHttpClientFactory httpClientFactory, LocationModel startLocation, PlaceModel place, LocationModel location,
+        int visitsCount) : base(GetCaptionName(place, location), EMenuAction.LoadSubMenu)
     {
         _travelGuideRepositoryCreatorFactory = travelGuideRepositoryCreatorFactory;
         _httpClientFactory = httpClientFactory;
-        _parametersManager = parametersManager;
         _startLocation = startLocation;
         _place = place;
         _location = location;
@@ -169,7 +165,7 @@ public sealed class RecommendedPlaceSubMenuCommand : CliMenuCommand
         {
             //ამ ლოკაციაზე უკვე დაფიქსირებული ვიზიტების ჩამონათვალი — ვიზიტის არჩევა რედაქტირების ქვემენიუს ხსნის
             ITravelGuideRepository repository = _travelGuideRepositoryCreatorFactory.GetTravelGuideRepository();
-            var visitCruder = new VisitCruder(repository, _location.LocationId, _parametersManager);
+            var visitCruder = new VisitCruder(repository, _location.LocationId);
             foreach (KeyValuePair<string, VisitModel> keyedVisit in visitCruder.GetKeyedVisits())
             {
                 placeSubMenuSet.AddMenuItem(new VisitSubMenuCommand(visitCruder, keyedVisit.Value.VisitId,
