@@ -34,6 +34,6 @@
     <PackageVersion Include="SystemTools.SerilogStuff" Version="1.0.9839.31113" />
     <PackageVersion Include="TravelGuideCore.Application.Abstractions" Version="0.0.9843.21327" />
     <PackageVersion Include="TravelGuideCore.Domain" Version="0.0.9843.21327" />
-    <PackageVersion Include="TravelGuideDbPart.Db" Version="0.0.9843.21336" />
+    <PackageVersion Include="TravelGuideDbPart.Db" Version="0.0.9843.29150" />
   </ItemGroup>
 </Project>
