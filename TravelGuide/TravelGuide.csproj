@@ -5,6 +5,7 @@
         <ProjectReference Include="..\DoTravelGuide\DoTravelGuide.csproj" />
         <ProjectReference Include="..\TravelGuideRepoInterfaces\TravelGuideRepoInterfaces.csproj" />
         <ProjectReference Include="..\TravelGuideRepositories\TravelGuideRepositories.csproj" />
+        <ProjectReference Include="..\..\TravelGuideDbPart\TravelGuideDbPart.Db\TravelGuideDbPart.Db.csproj" />
     </ItemGroup>
     <ItemGroup>
         <PackageReference Include="AppCliTools.CliMenu" />
@@ -23,7 +24,6 @@
         <PackageReference Include="Selenium.WebDriver.ChromeDriver" />
         <PackageReference Include="System.CommandLine" />
         <PackageReference Include="SystemTools.SerilogStuff" />
-        <PackageReference Include="TravelGuideDbPart.Db" />
     </ItemGroup>
     <ItemGroup>
       <Folder Include="MenuCommands\" />
@@ -31,4 +31,7 @@
     <PropertyGroup>
         <OutputType>Exe</OutputType>
     </PropertyGroup>
+    <ItemGroup>
+        <InternalsVisibleTo Include="TravelGuide.Tests" />
+    </ItemGroup>
 </Project>

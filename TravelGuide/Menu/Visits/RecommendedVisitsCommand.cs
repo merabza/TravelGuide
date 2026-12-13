@@ -7,11 +7,12 @@ using System.Threading.Tasks;
 using AppCliTools.CliMenu;
 using AppCliTools.LibDataInput;
 using AppCliTools.LibMenuInput;
-using DoTravelGuide;
 using DoTravelGuide.Models;
 using ParametersManagement.LibParameters;
 using SystemTools.SystemToolsShared;
-using TravelGuide.Menu.TravelGuideParametersEdit;
+using TravelGuide.Menu.Lists;
+using TravelGuideCore.Application.RecommendedVisits;
+using TravelGuideCore.Domain;
 using TravelGuideCore.Domain.FromPointModels;
 using TravelGuideCore.Domain.LocationModels;
 using TravelGuideCore.Domain.PlacesByLocations;
@@ -75,13 +76,10 @@ public sealed class RecommendedVisitsCommand : CliMenuCommand
 
         _startLocation = fromPoints[fromPointNames.IndexOf(startPointInput.Text)].LocationNavigation;
 
-        var parameters = (TravelGuideParameters)_parametersManager.Parameters;
-
-        //პარამეტრებში ჩაწერილი მინიმალური დროებიდან ერთ-ერთს მომხმარებელი ირჩევს; ცარიელი სიისას
-        //არჩევანი საჭირო არ არის — 0:00 ფილტრს თიშავს. გამეორებული დროები ერთხელ გამოდის და
-        //Enter უმცირესს ირჩევს. Escape-ის გამონაკლისს საბაზო Run იჭერს და ქვემენიუ არ იხსნება
-        List<TimeSpan> minDistanceTimes =
-            [.. parameters.MinDistanceTimes.DistinctBy(MinDistanceTimeCruder.GetKey).Order()];
+        //ბაზის მინიმალური დროების ცნობარიდან (Lists → Min Distance Times) ერთ-ერთს მომხმარებელი ირჩევს;
+        //ცარიელი სიისას არჩევანი საჭირო არ არის — 0:00 ფილტრს თიშავს. დროები უნიკალურია და ზრდადობით
+        //მოდის, Enter უმცირესს ირჩევს. Escape-ის გამონაკლისს საბაზო Run იჭერს და ქვემენიუ არ იხსნება
+        List<TimeSpan> minDistanceTimes = repository.GetMinDistanceTimes();
         _minRoadTime = TimeSpan.Zero;
         _maxRoadTime = TimeSpan.MaxValue;
         if (minDistanceTimes.Count > 0)
@@ -94,11 +92,7 @@ public sealed class RecommendedVisitsCommand : CliMenuCommand
             }
 
             _minRoadTime = minDistanceTimes[keys.IndexOf(selectFromListInput.Text)];
-            var uplist = minDistanceTimes.Where(x => x > _minRoadTime).ToList();
-            if (uplist.Count > 0)
-            {
-                _maxRoadTime = uplist.Min(x => x);
-            }
+            _maxRoadTime = RecommendedVisitsQueries.GetMaxRoadTime(minDistanceTimes, _minRoadTime);
         }
 
         //მაქსიმალური ვიზიტების რაოდენობა — სიაში დარჩება მხოლოდ ის ადგილები, რომლებზეც ვიზიტები ამდენჯერ

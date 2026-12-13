@@ -53,6 +53,7 @@
     <Project Path="../ToolsManagement/ToolsManagement.FileManagersMain/ToolsManagement.FileManagersMain.csproj" />
   </Folder>
   <Folder Name="/TravelGuideCore/">
+    <Project Path="../TravelGuideCore/TravelGuideCore.Application/TravelGuideCore.Application.csproj" />
     <Project Path="../TravelGuideCore/TravelGuideCore.Application.Abstractions/TravelGuideCore.Application.Abstractions.csproj" />
     <Project Path="../TravelGuideCore/TravelGuideCore.Domain/TravelGuideCore.Domain.csproj" />
   </Folder>
@@ -64,6 +65,7 @@
   </Folder>
   <Project Path="DoTravelGuide/DoTravelGuide.csproj" />
   <Project Path="TravelGuide/TravelGuide.csproj" />
+  <Project Path="TravelGuide.Tests/TravelGuide.Tests.csproj" />
   <Project Path="TravelGuideRepoInterfaces/TravelGuideRepoInterfaces.csproj" Id="a4b6cc18-4deb-49d3-8190-c5bcec1c816f" />
   <Project Path="TravelGuideRepositories/TravelGuideRepositories.csproj" Id="152db2b9-79b0-41b0-a3f5-f09c484a1d0d" />
 </Solution>

@@ -41,6 +41,8 @@ public sealed class ListsSubMenuCommand : CliMenuCommand
             //საწყისი წერტილის ჩანაწერის მენიუდან მარშრუტები ითვლება (OSRM), ამიტომ მას HttpClient-ის ქარხანა სჭირდება
             listsSubMenuSet.AddMenuItem(
                 new CruderListCliMenuCommand(new FromPointCruder(repository, _httpClientFactory)));
+            //რეკომენდებული ვიზიტების სიის მინიმალური გზის დროების ცნობარი (ვებ-აპთან საერთო)
+            listsSubMenuSet.AddMenuItem(new CruderListCliMenuCommand(new MinDistanceTimeCruder(repository)));
         }
         catch (Exception e)
         {

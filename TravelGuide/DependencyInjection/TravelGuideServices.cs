@@ -10,6 +10,7 @@ using ParametersManagement.LibParameters;
 using ParametersManagement.LibParameters.DependencyInjection;
 using Serilog.Events;
 using SystemTools.SerilogStuff.DependencyInjection;
+using SystemTools.SharedKernel;
 using SystemTools.SystemToolsShared;
 using SystemTools.SystemToolsShared.DependencyInjection;
 using TravelGuide.Menu.TravelGuideParametersEdit;
@@ -67,6 +68,8 @@ public static class TravelGuideServices
             case EDatabaseProvider.SqlServer:
                 services.AddDbContext<TravelGuideDbContext>(options =>
                     options.UseSqlServer(connectionString, con => con.CommandTimeout(timeOut)));
+                //კონტექსტი კარკასის კონტექსტიდანაა მიღებული და DI-ის კონსტრუქტორი დომენის მოვლენების დისპეტჩერს ითხოვს
+                services.AddScoped<IDomainEventsDispatcher, DomainEventsDispatcher>();
                 services.AddScoped<ITravelGuideApplicationDbContext>(sp =>
                     sp.GetRequiredService<TravelGuideDbContext>());
                 break;

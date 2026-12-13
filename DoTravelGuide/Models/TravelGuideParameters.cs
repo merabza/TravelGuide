@@ -1,11 +1,11 @@
 //Created by ProjectParametersClassCreator at 7/24/2025 11:44:10 PM
 
-using System;
 using System.Collections.Generic;
 using ParametersManagement.LibApiClientParameters;
 using ParametersManagement.LibDatabaseParameters;
 using ParametersManagement.LibFileParameters.Interfaces;
 using ParametersManagement.LibFileParameters.Models;
+using TravelGuideCore.Domain;
 
 namespace DoTravelGuide.Models;
 
@@ -18,8 +18,6 @@ public sealed class TravelGuideParameters : IParametersWithApiClients, IParamete
     public DatabaseParameters? DatabaseParameters { get; init; }
 
     public EOrderVisitsBy? OrderVisitsBy { get; set; }
-
-    public List<TimeSpan> MinDistanceTimes { get; init; } = [];
 
     public string? ImagesFolderPath { get; set; }
 

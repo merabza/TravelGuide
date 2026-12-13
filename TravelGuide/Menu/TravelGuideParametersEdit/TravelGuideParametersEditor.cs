@@ -4,13 +4,13 @@ using AppCliTools.CliParameters.FieldEditors;
 using AppCliTools.CliParametersDataEdit.Cruders;
 using AppCliTools.CliParametersDataEdit.FieldEditors;
 using AppCliTools.CliParametersEdit.Cruders;
-using DoTravelGuide;
 using DoTravelGuide.Models;
 using Microsoft.Extensions.Logging;
 using ParametersManagement.LibDatabaseParameters;
 using ParametersManagement.LibFileParameters.Models;
 using ParametersManagement.LibParameters;
 using SystemTools.SystemToolsShared;
+using TravelGuideCore.Domain;
 
 namespace TravelGuide.Menu.TravelGuideParametersEdit;
 
@@ -34,9 +34,6 @@ public sealed class TravelGuideParametersEditor : ParametersEditor
 
         FieldEditors.Add(new EnumFieldEditor<EOrderVisitsBy>(nameof(TravelGuideParameters.OrderVisitsBy),
             EOrderVisitsBy.RoadTime));
-
-        FieldEditors.Add(new MinDistanceTimesFieldEditor(nameof(TravelGuideParameters.MinDistanceTimes),
-            parametersManager));
 
         FieldEditors.Add(new FolderPathFieldEditor(nameof(TravelGuideParameters.ImagesFolderPath)));
     }

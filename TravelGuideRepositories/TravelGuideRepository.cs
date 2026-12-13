@@ -1,13 +1,15 @@
 //Created by RepositoryClassCreator at 7/24/2025 11:44:10 PM
 
-using DoTravelGuide;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.Logging;
 using TravelGuideCore.Application.Abstractions;
+using TravelGuideCore.Application.RecommendedVisits;
+using TravelGuideCore.Domain;
 using TravelGuideCore.Domain.CategoryModels;
 using TravelGuideCore.Domain.FromPointModels;
 using TravelGuideCore.Domain.LocationModels;
+using TravelGuideCore.Domain.MinDistanceTimeModels;
 using TravelGuideCore.Domain.MonthModels;
 using TravelGuideCore.Domain.MotorcycleModels;
 using TravelGuideCore.Domain.MunicipalityModels;
@@ -32,6 +34,7 @@ public sealed class TravelGuideRepository : ITravelGuideRepository
     private const int MaxChangesCount = 100000;
     private readonly ITravelGuideApplicationDbContext _context;
     private readonly ILogger<TravelGuideRepository> _logger;
+    private readonly RecommendedVisitsQueries _recommendedVisitsQueries;
 
     private int _changesCount;
 
@@ -39,6 +42,7 @@ public sealed class TravelGuideRepository : ITravelGuideRepository
     {
         _context = ctx;
         _logger = logger;
+        _recommendedVisitsQueries = new RecommendedVisitsQueries(ctx);
     }
 
     public bool NeedSaveChanges()
@@ -265,90 +269,9 @@ public sealed class TravelGuideRepository : ITravelGuideRepository
     public List<PlaceByLocation> GetNearestPlaces(LocationModel startLocation, int skip, int take, TimeSpan minRoadTime,
         TimeSpan maxRoadTime, int maxVisitsCount, EOrderVisitsBy orderVisitsBy)
     {
-        //საწყისი წერტილი Locations ცხრილის ჩანაწერია: კოორდინატები საჰაერო მანძილს სჭირდება, იდენტიფიკატორი —
-        //RouteDistances-ში დათვლილი მარშრუტების მოსაძებნად
-        int startLocationId = startLocation.LocationId;
-        double latitude = startLocation.Latitude;
-        double longitude = startLocation.Longitude;
-
-        //გრძედის გრადუსი განედის გრადუსზე მოკლეა, ამიტომ გრძედის სხვაობა განედის კოსინუსით სწორდება
-        double cosLatitude = Math.Cos(latitude * Math.PI / 180);
-
-        //თითო ჩანაწერი ადგილი-ლოკაციის ბმულია — მრავალლოკაციიანი ადგილი სიაში იმდენჯერ ჩნდება, რამდენი
-        //ლოკაციაც აქვს (ულოკაციო ადგილი ბმულების გარეშე თავისთავად გამოირიცხება). ადგილის ნავიგაციები
-        //ქვემენიუს საინფორმაციო პუნქტებისთვის იტვირთება, Locations — პუნქტის სახელში ლოკაციის რიგითი
-        //ნომრის დასათვლელად (მხოლოდ ბმულები, სხვა ლოკაციების კოორდინატები საჭირო არ არის).
-        //მისამართის სტატუსი (UrlModel.State) განზრახ არ მოწმდება — ლოკაციიანი ყველა ადგილი მონაწილეობს.
-        //AsSplitQuery: რამდენიმე კოლექციის ერთ SQL-ში ჩატვირთვა მწკრივებს კარტეზიულად ამრავლებს —
-        //თითო კოლექცია ცალკე მოთხოვნით იტვირთება (Skip/Take-ისთვის საჭირო ცალსახა დალაგება ქვემოთ უკვე დგას)
-        IQueryable<PlaceByLocation> placeLocationsQuery = _context.PlacesByLocations.Include(i => i.LocationNavigation)
-            .Include(i => i.PlaceNavigation).ThenInclude(t => t.BestSeasons).ThenInclude(t => t.MonthNavigation)
-            .Include(i => i.PlaceNavigation).ThenInclude(t => t.Tags).ThenInclude(t => t.TagNavigation)
-            .Include(i => i.PlaceNavigation).ThenInclude(t => t.Distances).ThenInclude(t => t.FromPointNavigation)
-            .Include(i => i.PlaceNavigation).ThenInclude(t => t.Locations).Include(i => i.PlaceNavigation)
-            .ThenInclude(t => t.RegionNavigation).Include(i => i.PlaceNavigation)
-            .ThenInclude(t => t.MunicipalityNavigation).Include(i => i.PlaceNavigation)
-            .ThenInclude(t => t.UrlNavigation).AsSplitQuery();
-
-        //მინიმალური გზის დროის მოთხოვნისას რჩება მხოლოდ ის ლოკაციები, რომლებამდეც დათვლილი გზის დრო
-        //ზღვარს აღწევს. მარშრუტი საწყისი და საბოლოო ლოკაციების იდენტიფიკატორებით იძებნება — RouteDistances
-        //ორივე ბოლოს Locations ცხრილის ჩანაწერით ინახავს. დაუთვლელ ლოკაციას შესაბამისი ჩანაწერი არ აქვს და
-        //განზრახ გამოირიცხება, სანამ საწყისი წერტილის რედაქტორის Calculate Distances არ დაითვლის
-        if (minRoadTime > TimeSpan.Zero)
-        {
-            placeLocationsQuery = placeLocationsQuery.Where(w => _context.RouteDistances.Any(rd =>
-                rd.StartLocationId == startLocationId && rd.EndLocationId == w.LocationId &&
-                rd.RoadTime >= minRoadTime));
-        }
-
-        if (maxRoadTime < TimeSpan.MaxValue)
-        {
-            placeLocationsQuery = placeLocationsQuery.Where(w => _context.RouteDistances.Any(rd =>
-                rd.StartLocationId == startLocationId && rd.EndLocationId == w.LocationId &&
-                rd.RoadTime <= maxRoadTime));
-        }
-
-        //რჩება მხოლოდ ის ლოკაციები, რომლებზეც დაფიქსირებული ვიზიტების რაოდენობა მოთხოვნილ მაქსიმუმს
-        //არ აღემატება — ვიზიტი ლოკაციაზეა და ფილტრიც ლოკაციაზეა, ამიტომ მრავალლოკაციიანი ადგილის
-        //მოუნახულებელი ლოკაციები სიაში რჩება მაშინაც, როცა მისი სხვა ლოკაცია უკვე ნანახია.
-        //0-ის მოთხოვნისას მხოლოდ მოუნახულებელი ლოკაციები რჩება
-        placeLocationsQuery = placeLocationsQuery.Where(w =>
-            _context.Visits.Count(c => c.LocationId == w.LocationId) <= maxVisitsCount);
-
-        //თითო ბმულს დალაგების ნიშნები ერთვის: საჰაერო მანძილის კვადრატი (ფესვის ამოღება რიგითობას არ
-        //ცვლის) და საწყისი ლოკაციიდან ამ ლოკაციამდე დათვლილი მარშრუტი — დაუთვლელისთვის null. მარშრუტი
-        //ლოკაციების იდენტიფიკატორებით იძებნება, როგორც ზემოთ გზის დროის ფილტრში
-        var placeLocationsWithRoutes = placeLocationsQuery.Select(s => new
-        {
-            PlaceByLocation = s,
-            AirDistanceSquare =
-                (s.LocationNavigation.Latitude - latitude) * (s.LocationNavigation.Latitude - latitude) +
-                (s.LocationNavigation.Longitude - longitude) * cosLatitude *
-                (s.LocationNavigation.Longitude - longitude) * cosLatitude,
-            Route = _context.RouteDistances.FirstOrDefault(rd =>
-                rd.StartLocationId == startLocationId && rd.EndLocationId == s.LocationId)
-        });
-
-        //პარამეტრებში არჩეული ნიშნით დალაგება. გზის დროით ან გზის მანძილით დალაგებისას დაუთვლელი
-        //მარშრუტის ლოკაციები სიის ბოლოში გადადის (სანამ Calculate Distances არ დაითვლის), თანაბარ
-        //მნიშვნელობებს კი საჰაერო მანძილი წყვეტს; დანარჩენი (AirDistance) საჰაერო მანძილით ლაგდება
-        var orderedQuery = orderVisitsBy switch
-        {
-            EOrderVisitsBy.RoadTime => placeLocationsWithRoutes.OrderBy(o => o.Route == null)
-                .ThenBy(o => o.Route!.RoadTime).ThenBy(o => o.AirDistanceSquare),
-            EOrderVisitsBy.RoadDistance => placeLocationsWithRoutes.OrderBy(o => o.Route == null)
-                .ThenBy(o => o.Route!.RoadDistance).ThenBy(o => o.AirDistanceSquare),
-            _ => placeLocationsWithRoutes.OrderBy(o => o.AirDistanceSquare)
-        };
-
-        //სია პორციებად იტვირთება (Skip/Take → OFFSET/FETCH), ამიტომ დალაგება ცალსახა უნდა იყოს —
-        //თანაბარი მნიშვნელობებისას PlaceId+LocationId წყვეტს, თორემ ჩანაწერი ორ პორციაში მოხვდებოდა
-        //ან საერთოდ გამორჩებოდა
-        return
-        [
-            .. orderedQuery.ThenBy(o => o.PlaceByLocation.PlaceId).ThenBy(o => o.PlaceByLocation.LocationId).Skip(skip)
-                .Take(take).Select(s => s.PlaceByLocation)
-        ];
+        //მოთხოვნა საერთოა ვებ-აპთან და TravelGuideCore.Application-შია
+        return _recommendedVisitsQueries.GetNearestPlaces(startLocation, skip, take, minRoadTime, maxRoadTime,
+            maxVisitsCount, orderVisitsBy);
     }
 
     #endregion
@@ -645,6 +568,30 @@ public sealed class TravelGuideRepository : ITravelGuideRepository
 
     #endregion
 
+    #region MinDistanceTime cruder
+
+    public List<TimeSpan> GetMinDistanceTimes()
+    {
+        return _recommendedVisitsQueries.GetMinDistanceTimes();
+    }
+
+    public MinDistanceTimeModel? GetMinDistanceTime(TimeSpan minDistanceTime)
+    {
+        return _context.MinDistanceTimes.SingleOrDefault(w => w.MinDistanceTime == minDistanceTime);
+    }
+
+    public MinDistanceTimeModel CreateMinDistanceTime(MinDistanceTimeModel newMinDistanceTime)
+    {
+        return _context.MinDistanceTimes.Add(newMinDistanceTime).Entity;
+    }
+
+    public MinDistanceTimeModel DeleteMinDistanceTime(MinDistanceTimeModel minDistanceTimeForDelete)
+    {
+        return _context.MinDistanceTimes.Remove(minDistanceTimeForDelete).Entity;
+    }
+
+    #endregion
+
     #region Visit cruder
 
     public VisitModel CreateVisit(VisitModel newVisit)
@@ -703,11 +650,7 @@ public sealed class TravelGuideRepository : ITravelGuideRepository
 
     public Dictionary<int, int> GetVisitCountsByLocationIds(List<int> locationIds)
     {
-        //ერთი მოთხოვნით ითვლება, თითო ლოკაციაზე რამდენი ვიზიტია დაფიქსირებული — უვიზიტო ლოკაცია
-        //ლექსიკონში საერთოდ არ ჩნდება და გამომძახებელმა ნულად უნდა აღიქვას
-        return _context.Visits.Where(w => locationIds.Contains(w.LocationId)).GroupBy(g => g.LocationId)
-            .Select(s => new { LocationId = s.Key, Count = s.Count() })
-            .ToDictionary(k => k.LocationId, v => v.Count);
+        return _recommendedVisitsQueries.GetVisitCountsByLocationIds(locationIds);
     }
 
     public VisitModel? GetVisitById(int visitId)

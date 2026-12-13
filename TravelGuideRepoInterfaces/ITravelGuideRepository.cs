@@ -1,10 +1,11 @@
 //Created by RepositoryInterfaceCreator at 7/24/2025 11:44:10 PM
 
-using DoTravelGuide;
 using Microsoft.EntityFrameworkCore.Storage;
+using TravelGuideCore.Domain;
 using TravelGuideCore.Domain.CategoryModels;
 using TravelGuideCore.Domain.FromPointModels;
 using TravelGuideCore.Domain.LocationModels;
+using TravelGuideCore.Domain.MinDistanceTimeModels;
 using TravelGuideCore.Domain.MonthModels;
 using TravelGuideCore.Domain.MotorcycleModels;
 using TravelGuideCore.Domain.MunicipalityModels;
@@ -112,6 +113,12 @@ public interface ITravelGuideRepository
     MotorcycleModel CreateMotorcycle(MotorcycleModel newMotorcycle);
     MotorcycleModel UpdateMotorcycle(MotorcycleModel motorcycle);
     MotorcycleModel DeleteMotorcycle(MotorcycleModel motorcycleForDelete);
+
+    //მინიმალური გზის დროების ცნობარი (რეკომენდებული ვიზიტების სიის ინტერვალები)
+    List<TimeSpan> GetMinDistanceTimes();
+    MinDistanceTimeModel? GetMinDistanceTime(TimeSpan minDistanceTime);
+    MinDistanceTimeModel CreateMinDistanceTime(MinDistanceTimeModel newMinDistanceTime);
+    MinDistanceTimeModel DeleteMinDistanceTime(MinDistanceTimeModel minDistanceTimeForDelete);
 
     VisitModel CreateVisit(VisitModel newVisit);
     List<VisitListItem> GetLastVisits(int count);
