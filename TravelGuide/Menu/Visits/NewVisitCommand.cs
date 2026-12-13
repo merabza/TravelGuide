@@ -9,7 +9,6 @@ using AppCliTools.LibDataInput;
 using AppCliTools.LibMenuInput;
 using SystemTools.SystemToolsShared;
 using TravelGuideCore.Domain.MotorcycleModels;
-using TravelGuideCore.Domain.VisitModels;
 using TravelGuideRepoInterfaces;
 
 namespace TravelGuide.Menu.Visits;
@@ -77,15 +76,8 @@ public sealed class NewVisitCommand : CliMenuCommand
             comment = null;
         }
 
-        //ვიზიტის ჩანაწერის შექმნა და ბაზაში შენახვა
-        repository.CreateVisit(new VisitModel
-        {
-            LocationId = _locationId,
-            MotorcycleId = motorcycles[selectedId].MotorcycleId,
-            VisitDate = visitDate,
-            Comment = comment
-        });
-        repository.SaveChanges();
+        //ვიზიტის ჩანაწერის შექმნა და ბაზაში შენახვა — CreateVisit ცვლილებას მაშინვე ინახავს
+        repository.CreateVisit(_locationId, motorcycles[selectedId].MotorcycleId, visitDate, comment);
 
         //ვიზიტის დაფიქსირების პროცესი დასრულდა
         Console.WriteLine("Create new Visit Finished");

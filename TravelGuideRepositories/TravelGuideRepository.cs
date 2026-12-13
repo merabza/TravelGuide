@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.Logging;
 using TravelGuideCore.Application.Abstractions;
 using TravelGuideCore.Application.RecommendedVisits;
+using TravelGuideCore.Application.Visits;
 using TravelGuideCore.Domain;
 using TravelGuideCore.Domain.CategoryModels;
 using TravelGuideCore.Domain.FromPointModels;
@@ -35,6 +36,8 @@ public sealed class TravelGuideRepository : ITravelGuideRepository
     private readonly ITravelGuideApplicationDbContext _context;
     private readonly ILogger<TravelGuideRepository> _logger;
     private readonly RecommendedVisitsQueries _recommendedVisitsQueries;
+    private readonly VisitsCommands _visitsCommands;
+    private readonly VisitsQueries _visitsQueries;
 
     private int _changesCount;
 
@@ -43,6 +46,8 @@ public sealed class TravelGuideRepository : ITravelGuideRepository
         _context = ctx;
         _logger = logger;
         _recommendedVisitsQueries = new RecommendedVisitsQueries(ctx);
+        _visitsQueries = new VisitsQueries(ctx);
+        _visitsCommands = new VisitsCommands(ctx);
     }
 
     public bool NeedSaveChanges()
@@ -543,6 +548,8 @@ public sealed class TravelGuideRepository : ITravelGuideRepository
 
     public List<MotorcycleModel> GetMotorcyclesList()
     {
+        //საერთო VisitsQueries.GetMotorcycles აქ არ გამოიყენება, რადგან სიას მოუბმლად აბრუნებს, ეს კი კონტექსტზე მიბმულს.
+        //მისი დალაგება აქ არაფერს ცვლის: Visits მენიუ და Cruder სიას თვითონ ალაგებენ ან იდენტიფიკატორით ეძებენ
         return [.. _context.Motorcycles];
     }
 
@@ -605,9 +612,11 @@ public sealed class TravelGuideRepository : ITravelGuideRepository
 
     #region Visit cruder
 
-    public VisitModel CreateVisit(VisitModel newVisit)
+    public VisitModel CreateVisit(int locationId, int motorcycleId, DateTime visitDate, string? comment)
     {
-        return _context.Visits.Add(newVisit).Entity;
+        //ჩაწერა საერთოა ვებ-აპთან და TravelGuideCore.Application-შია. SaveChanges მაშინვე იძახება, ამიტომ საზიარო
+        //კონტექსტის სხვა შეუნახავი ცვლილებებიც ინახება — გამომძახებელს ნახევრად შეცვლილი მიბმული ჩანაწერი არ უნდა ჰქონდეს
+        return _visitsCommands.CreateVisit(locationId, motorcycleId, visitDate, comment);
     }
 
     public List<VisitListItem> GetLastVisits(int count)
@@ -651,12 +660,9 @@ public sealed class TravelGuideRepository : ITravelGuideRepository
         //მოუბმელი ასლები ბრუნდება: ველების რედაქტორები მათ პირდაპირ ცვლიან და შეყვანის შეწყვეტისას
         //ნახევრად შეცვლილი ჩანაწერი საზიარო კონტექსტში არ უნდა დარჩეს — შენახვისას ბმული ჩანაწერი
         //GetVisitById-ით ცალკე მოიძებნება.
-        //სურათები ვიზიტთან ერთად იტვირთება — მათი რაოდენობა ველის რედაქტორის სტატუსში ჩანს
-        return
-        [
-            .. _context.Visits.AsNoTracking().Include(i => i.Images).Where(w => w.LocationId == locationId)
-                .OrderByDescending(o => o.VisitDate).ThenByDescending(o => o.VisitId)
-        ];
+        //სურათები ვიზიტთან ერთად იტვირთება — მათი რაოდენობა ველის რედაქტორის სტატუსში ჩანს.
+        //მოთხოვნა საერთოა ვებ-აპთან და TravelGuideCore.Application-შია
+        return _visitsQueries.GetVisitsByLocationId(locationId);
     }
 
     public Dictionary<int, int> GetVisitCountsByLocationIds(List<int> locationIds)
@@ -686,12 +692,15 @@ public sealed class TravelGuideRepository : ITravelGuideRepository
 
     public VisitImage? GetVisitImage(int visitId, string fileName)
     {
+        //საერთო VisitsQueries.GetVisitImage სურათს იდენტიფიკატორით ეძებს და მოუბმლად აბრუნებს; სურათების რედაქტორი კი
+        //ჩანაწერს ფაილის სახელით ეძებს და წასაშლელად კონტექსტზე მიბმული სჭირდება
         return _context.VisitImages.SingleOrDefault(w => w.VisitId == visitId && w.FileName == fileName);
     }
 
     public VisitImage AddVisitImage(int visitId, string fileName)
     {
-        return _context.VisitImages.Add(new VisitImage { VisitId = visitId, FileName = fileName }).Entity;
+        //ჩაწერა საერთოა ვებ-აპთან და TravelGuideCore.Application-შია; SaveChanges მაშინვე იძახება, როგორც CreateVisit-ში
+        return _visitsCommands.AddVisitImage(visitId, fileName);
     }
 
     public VisitImage DeleteVisitImage(VisitImage visitImageForDelete)

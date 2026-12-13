@@ -76,8 +76,8 @@ public sealed class VisitImageCruder : Cruder
     protected override ValueTask AddRecordWithKey(string recordKey, ItemData newRecord,
         CancellationToken cancellationToken = default)
     {
+        //AddVisitImage ჩანაწერს მაშინვე ინახავს
         _travelGuideRepository.AddVisitImage(_visitId, recordKey);
-        _travelGuideRepository.SaveChanges();
         return ValueTask.CompletedTask;
     }
 

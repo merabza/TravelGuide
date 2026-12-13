@@ -18,25 +18,20 @@ public sealed class TravelGuideRepositoryVisitTests : RepositoryTestsBase
         return Save(new VisitImage { VisitId = visit.VisitId, FileName = fileName });
     }
 
+    // the shared VisitsCommands saves at once, so NewVisitCommand no longer calls SaveChanges itself
     [Fact]
-    public void CreateVisit_AddsTheVisit()
+    public void CreateVisit_SavesTheVisitAtOnce()
     {
         // Arrange
         LocationModel location = AddLocation(41.1, 44.1);
         MotorcycleModel motorcycle = AddMotorcycle("bmw");
 
         // Act
-        Sut.CreateVisit(new VisitModel
-        {
-            LocationId = location.LocationId,
-            MotorcycleId = motorcycle.MotorcycleId,
-            VisitDate = Day(7),
-            Comment = "sunny"
-        });
-        Sut.SaveChanges();
+        VisitModel result = Sut.CreateVisit(location.LocationId, motorcycle.MotorcycleId, Day(7), "sunny");
 
         // Assert
         VisitModel saved = Assert.Single(NewContext().Visits);
+        Assert.Equal(result.VisitId, saved.VisitId);
         Assert.Equal(location.LocationId, saved.LocationId);
         Assert.Equal(motorcycle.MotorcycleId, saved.MotorcycleId);
         Assert.Equal(Day(7), saved.VisitDate);
@@ -93,6 +88,24 @@ public sealed class TravelGuideRepositoryVisitTests : RepositoryTestsBase
         // Assert
         Assert.Equal([newest.VisitId, newer.VisitId, oldest.VisitId], result.Select(s => s.VisitId));
         Assert.Equal(2, result[1].Images.Count);
+    }
+
+    // the visit editor's field editors change these copies: an edit given up halfway must stay out of the shared
+    // context, whose next save would write it
+    [Fact]
+    public void GetVisitsByLocationId_ReturnsCopiesTheContextDoesNotTrack()
+    {
+        // Arrange
+        LocationModel location = AddLocation(41.1, 44.1);
+        AddImage(AddVisit(location, AddMotorcycle("bmw"), Day(1)), "a.jpg");
+        Context.ChangeTracker.Clear();
+
+        // Act
+        List<VisitModel> result = Sut.GetVisitsByLocationId(location.LocationId);
+
+        // Assert
+        Assert.Single(Assert.Single(result).Images);
+        Assert.Empty(Context.ChangeTracker.Entries());
     }
 
     [Fact]
@@ -230,18 +243,19 @@ public sealed class TravelGuideRepositoryVisitTests : RepositoryTestsBase
         Assert.Null(Sut.GetVisitImage(second.VisitId, "b.jpg"));
     }
 
+    // the shared VisitsCommands saves at once, so VisitImageCruder no longer calls SaveChanges itself
     [Fact]
-    public void AddVisitImage_AddsTheImage()
+    public void AddVisitImage_SavesTheImageAtOnce()
     {
         // Arrange
         VisitModel visit = AddVisit(AddLocation(41.1, 44.1), AddMotorcycle("bmw"), Day(1));
 
         // Act
-        Sut.AddVisitImage(visit.VisitId, "photo.jpg");
-        Sut.SaveChanges();
+        VisitImage result = Sut.AddVisitImage(visit.VisitId, "photo.jpg");
 
         // Assert
         VisitImage image = Assert.Single(NewContext().VisitImages);
+        Assert.Equal(result.VisitImageId, image.VisitImageId);
         Assert.Equal(visit.VisitId, image.VisitId);
         Assert.Equal("photo.jpg", image.FileName);
     }

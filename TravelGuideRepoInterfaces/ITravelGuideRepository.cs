@@ -122,7 +122,8 @@ public interface ITravelGuideRepository
     MinDistanceTimeModel CreateMinDistanceTime(MinDistanceTimeModel newMinDistanceTime);
     MinDistanceTimeModel DeleteMinDistanceTime(MinDistanceTimeModel minDistanceTimeForDelete);
 
-    VisitModel CreateVisit(VisitModel newVisit);
+    //ვიზიტი მაშინვე ინახება (საერთო VisitsCommands) — საზიარო კონტექსტის სხვა შეუნახავი ცვლილებებიც მასთან ერთად
+    VisitModel CreateVisit(int locationId, int motorcycleId, DateTime visitDate, string? comment);
     List<VisitListItem> GetLastVisits(int count);
     List<VisitModel> GetVisitsByLocationId(int locationId);
     Dictionary<int, int> GetVisitCountsByLocationIds(List<int> locationIds);
@@ -132,6 +133,7 @@ public interface ITravelGuideRepository
 
     List<VisitImage> GetVisitImages(int visitId);
     VisitImage? GetVisitImage(int visitId, string fileName);
+    //სურათის ჩანაწერი მაშინვე ინახება, როგორც CreateVisit-ში
     VisitImage AddVisitImage(int visitId, string fileName);
     VisitImage DeleteVisitImage(VisitImage visitImageForDelete);
 
